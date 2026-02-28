@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+  <section>
+    <h5>Attendance Reports</h5>
+    {% for subj in subjects %}
+      <div class="card">
+        <h6>{{ subj.name }}</h6>
+        {% for rec in subj.attendances %}
+          <div class="list-card d-flex justify-content-between">
+            <span>{{ rec.date }}</span>
+            {% if rec.status=='Present' %}
+              <i class="fas fa-check" style="color:#4A7C59"></i>
+            {% else %}
+              <i class="fas fa-times" style="color:#C94C4C"></i>
+            {% endif %}
+          </div>
+        {% else %}
+          <p>No records</p>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No subjects defined.</p>
+    {% endfor %}
+  </section>
+{% endblock %}

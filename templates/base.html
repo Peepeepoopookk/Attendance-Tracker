@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Attendance App{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+      /* global resets */
+      html {
+        overflow-y: auto;
+      }
+      body {
+        background-color: #F4EFE6;
+        color: #333;
+        font-family: 'Inter', sans-serif;
+        margin: 0;
+        padding: 0;
+        /* allow vertical scroll on body/html */
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      a { text-decoration: none; }
+      .container {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+      .navbar {
+        background-color: #F4EFE6;
+        padding: 12px 0;
+      }
+      .navbar-brand, .nav-link {
+        color: #333 !important;
+        font-weight: 600;
+      }
+      .nav-link.active { color: #4A7C59 !important; }
+      /* card styles */
+      .card {
+        background: #ECE7DD;
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        padding: 20px;
+        margin-bottom: 24px;
+      }
+      /* buttons */
+      .btn-primary, .btn-success {
+        background-color: #4A7C59;
+        border-color: #4A7C59;
+        border-radius: 50px;
+        transition: all 0.2s ease;
+      }
+      .btn-primary:hover, .btn-success:hover { background-color: #3e6a4d; }
+      .btn-danger {
+        background-color: #C94C4C;
+        border-color: #C94C4C;
+        border-radius: 50px;
+        transition: all 0.2s ease;
+      }
+      /* progress ring */
+      .progress-ring {
+        width: 120px;
+        height: 120px;
+        position: relative;
+        margin: 0 auto 16px;
+      }
+      .progress-ring circle {
+        fill: transparent;
+        stroke: #ECE7DD;
+        stroke-width: 12;
+      }
+      .progress-ring .progress {
+        stroke: #4A7C59;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+        transition: stroke-dashoffset 0.3s ease;
+      }
+      /* lists */
+      .list-card {
+        background: #ECE7DD;
+        border-radius: 18px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      /* calendar cells */
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .calendar-day {
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        transition: background 0.2s ease;
+      }
+      .calendar-day.present { background:#4A7C59; color:white; }
+      .calendar-day.absent { background:#C94C4C; color:white; }
+      .calendar-day.none { background:#ccc; color:#333; }
+      /* spacing */
+      section { margin-bottom: 24px; }
+      /* application content wrapper */
+      .app-container {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 20px;
+        padding-bottom: 120px; /* leave room for fixed nav */
+        overflow-y: auto;
+      }
+      /* bottom navigation */
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 80px;
+        background: #F4EFE6;
+        box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+        max-width: 500px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: center;
+      }
+      .bottom-nav .nav-container {
+        width: 100%;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+      }
+      .bottom-nav ul {
+        display: flex;
+        justify-content: space-around;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        width: 100%;
+      }
+      .bottom-nav a {
+        color: #333;
+        font-size: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .bottom-nav a i {
+        font-size: 20px;
+      }
+      .bottom-nav a span {
+        margin-top: 4px;
+      }
+      .bottom-nav a:hover, .bottom-nav a:focus {
+        color: #4A7C59;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- top navbar minimized; branding only -->
+    <nav class="navbar">
+      <div class="container justify-content-center">
+        <a class="navbar-brand" href="{{ url_for('index') }}">Attendance</a>
+      </div>
+    </nav>
+    <div class="app-container">
+      <div class="container">
+      <header class="hero">
+        <h1>Attendance Tracker</h1>
+        <p class="lead">Calm & warm interface to manage your classes</p>
+      </header>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+    </div>
+
+    <!-- fixed bottom navigation -->
+    <nav class="bottom-nav">
+      <div class="nav-container">
+        <ul>
+          <li><a href="{{ url_for('index') }}"><i class="fas fa-home"></i><span>Home</span></a></li>
+          <li><a href="{{ url_for('attendance') }}"><i class="fas fa-pen"></i><span>Mark</span></a></li>
+          <li><a href="{{ url_for('subjects') }}"><i class="fas fa-book"></i><span>Subjects</span></a></li>
+          <li><a href="{{ url_for('timetable') }}"><i class="fas fa-clock"></i><span>Timetable</span></a></li>
+          <li><a href="{{ url_for('reports') }}"><i class="fas fa-chart-line"></i><span>Reports</span></a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

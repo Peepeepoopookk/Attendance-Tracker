@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Mark Attendance{% endblock %}
+{% block content %}
+  <section>
+    <div class="card">
+      <h5>Record Attendance</h5>
+      <form method="POST" id="attendance-form">
+        <div class="mb-3">
+          <label class="form-label" for="subject">Subject</label>
+          <select class="form-select" id="subject" name="subject">
+            <option value="">-- select --</option>
+            {% for s in subjects %}
+              <option value="{{ s.id }}">{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <input type="hidden" name="status" id="status-field">
+        <div class="mb-3">
+          <label class="form-label">Status</label><br>
+          <button type="button" class="btn btn-success me-2" id="present-btn"><i class="fas fa-check"></i> Today</button>
+          <button type="button" class="btn btn-danger" id="absent-btn"><i class="fas fa-times"></i> Today</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <script>
+    const form = document.getElementById('attendance-form');
+    document.getElementById('present-btn').addEventListener('click', function() {
+      document.getElementById('status-field').value = 'Present';
+      form.submit();
+    });
+    document.getElementById('absent-btn').addEventListener('click', function() {
+      document.getElementById('status-field').value = 'Absent';
+      form.submit();
+    });
+  </script>
+
+  <section>
+    <h5>Recent Records</h5>
+    {% for rec in records %}
+      <div class="list-card d-flex justify-content-between">
+        <div>
+          <div>{{ rec.date }}</div>
+          <div class="text-muted small">{{ rec.subject.name }}</div>
+        </div>
+        <div>
+          {% if rec.status == 'Present' %}
+            <i class="fas fa-check" style="color:#4A7C59"></i>
+          {% else %}
+            <i class="fas fa-times" style="color:#C94C4C"></i>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <p>No attendance recorded yet.</p>
+    {% endfor %}
+  </section>
+{% endblock %}

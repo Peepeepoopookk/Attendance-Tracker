@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Timetable{% endblock %}
+{% block content %}
+  <section>
+    <div class="card">
+      <h5>Add Timetable Entry</h5>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.subject.label(class="form-label") }}
+          {{ form.subject(class="form-select") }}
+        </div>
+        <div class="mb-3">
+          {{ form.day.label(class="form-label") }}
+          {{ form.day(class="form-select") }}
+        </div>
+        <div class="mb-3">
+          {{ form.start_time.label(class="form-label") }}
+          {{ form.start_time(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ form.end_time.label(class="form-label") }}
+          {{ form.end_time(class="form-control") }}
+        </div>
+        {{ form.submit(class="btn btn-primary w-100") }}
+      </form>
+    </div>
+  </section>
+  <section>
+    <h5>Entries</h5>
+    {% for e in entries %}
+      <div class="list-card d-flex justify-content-between" data-day="{{ e.day }}" data-start="{{ e.start_time.strftime('%H:%M') }}">
+        <div>
+          <div>{{ e.day }}</div>
+          <div class="small text-muted">{{ e.start_time.strftime('%H:%M') }} - {{ e.end_time.strftime('%H:%M') }}</div>
+        </div>
+        <div>{{ e.subject.name }}</div>
+      </div>
+    {% else %}
+      <p>No timetable entries yet.</p>
+    {% endfor %}
+  </section>
+  <script>
+    function highlightCurrent(){
+      const now=new Date();
+      const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const today=days[now.getDay()];
+      const timeStr=now.toTimeString().substring(0,5);
+      document.querySelectorAll('.list-card').forEach(row=>{
+        if(row.dataset.day===today && row.dataset.start===timeStr){
+          row.style.background='#d4e8d0';
+        } else {
+          row.style.background='';
+        }
+      });
+    }
+    setInterval(highlightCurrent,60000);
+    highlightCurrent();
+  </script>
+{% endblock %}

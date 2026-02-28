@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Subjects{% endblock %}
+{% block content %}
+  <section>
+    <div class="card">
+      <h5>Add Subject</h5>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.name.label(class="form-label") }}
+          {{ form.name(class="form-control") }}
+        </div>
+        {{ form.submit(class="btn btn-primary w-100") }}
+      </form>
+    </div>
+  </section>
+  <section>
+    <div class="card">
+      <h5>Existing Subjects</h5>
+      {% for subj in subjects %}
+        <div class="list-card">{{ subj.name }}</div>
+      {% else %}
+        <p>No subjects added yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Home - Attendance App{% endblock %}
+{% block content %}
+  <section>
+    <div class="card text-center">
+      <h5>Overall Attendance</h5>
+      {% if overall_pct is not none %}
+        <div class="progress-ring" id="overallRing">
+          <svg width="120" height="120">
+            <circle r="54" cx="60" cy="60"></circle>
+            <circle class="progress" r="54" cx="60" cy="60" stroke-dasharray="339.292" stroke-dashoffset="{{ 339.292 - (overall_pct/100)*339.292 }}"></circle>
+          </svg>
+          <div class="ring-label" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:20px; font-weight:600;">{{ overall_pct|round(1) }}%</div>
+        </div>
+        <div class="stats-cards mt-3">
+          <div class="card" style="padding:12px; margin-bottom:12px; background:#ECE7DD; border-radius:18px;">
+            Present: {{ present }}
+          </div>
+          <div class="card" style="padding:12px; margin-bottom:12px; background:#ECE7DD; border-radius:18px;">
+            Absent: {{ absent }}
+          </div>
+          {% if per_subject and per_subject[0].pct is not none %}
+          <div class="card" style="padding:12px; margin-bottom:12px; background:#ECE7DD; border-radius:18px;">
+            Attendance %: {{ overall_pct|round(1) }}%
+          </div>
+          {% endif %}
+          {% if per_subject and per_subject[0].needed %}
+          <div class="card" style="padding:12px; margin-bottom:12px; background:#ECE7DD; border-radius:18px; color:#C94C4C;">
+            You must attend {{ per_subject[0].needed }} more classes to reach 75%
+          </div>
+          {% elif per_subject and per_subject[0].can_skip %}
+          <div class="card" style="padding:12px; margin-bottom:12px; background:#ECE7DD; border-radius:18px; color:#4A7C59;">
+            You can skip {{ per_subject[0].can_skip }} classes without dropping below 75%
+          </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <p>No records yet.</p>
+      {% endif %}
+    </div>
+  </section>
+  <section>
+    <div class="card">
+      <h5>By Subject</h5>
+      {% for item in per_subject %}
+        <div class="card" style="padding:16px; margin-bottom:16px;">
+          <h6>{{ item.name }}</h6>
+          <p>Present: {{ item.present }} | Absent: {{ item.absent }} | Total: {{ item.total }}</p>
+          {% if item.pct is not none %}
+            <p>Attendance: {{ item.pct|round(1) }}%</p>
+            {% if item.needed %}
+              <p class="text-danger">You must attend {{ item.needed }} more classes to reach 75%.</p>
+            {% elif item.can_skip %}
+              <p class="text-success">You can skip {{ item.can_skip }} classes without dropping below 75%.</p>
+            {% endif %}
+          {% endif %}
+          <!-- calendar header with navigation -->
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <a href="?month={{ prev_month }}&year={{ prev_year }}">&#9664;</a>
+            <strong>{{ month }}/{{ year }}</strong>
+            <a href="?month={{ next_month }}&year={{ next_year }}">&#9654;</a>
+          </div>
+          <!-- calendar grid -->
+          <div class="calendar-grid">
+            {% for day in range(1, item.days_in_month+1) %}
+              {% set status = item.calendar.get(day) %}
+              <div class="calendar-day {% if status=='Present' %}present{% elif status=='Absent' %}absent{% else %}none{% endif %}">{{ day }}</div>
+            {% endfor %}
+          </div>
+          <div class="mt-2 small">
+            <span class="calendar-day present" style="width:16px; height:16px;"></span> Present
+            <span class="calendar-day absent" style="width:16px; height:16px; margin-left:8px;"></span> Absent
+            <span class="calendar-day none" style="width:16px; height:16px; margin-left:8px;"></span> No Record
+          </div>
+        </div>
+      {% else %}
+        <p>No subjects defined.</p>
+      {% endfor %}
+    </div>
+  </section>
+  <script>
+    // timetable reminders
+    const timetable = {{ timetable|tojson }}; // list of entries with subject_id, day, start_time, end_time
+    function checkReminders(){
+      const now = new Date();
+      const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const today = days[now.getDay()];
+      const timeStr = now.toTimeString().substring(0,5);
+      timetable.forEach(e=>{
+        if(e.day===today && e.start_time===timeStr){
+          alert('Class starting now: ' + e.subject.name);
+        }
+      });
+    }
+    setInterval(checkReminders, 60000);
+  </script>
+{% endblock %}
